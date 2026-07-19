@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InfoSeek - Data Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0d0b0b;
+  --panel:#171111;
+  --panel-2:#211717;
+  --line:rgba(255,219,219,0.11);
+  --line-strong:rgba(255,170,170,0.25);
+  --accent:#ff8f8f;
+  --accent-strong:#ff6f6f;
+  --accent-soft:#ffd6d6;
+  --text:#fff7f4;
+  --muted:#bca9a5;
+  --faint:#7d6c69;
+  --shadow:0 28px 90px rgba(0,0,0,0.42);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  background:
+    linear-gradient(135deg,rgba(255,143,143,0.16),transparent 24%),
+    linear-gradient(180deg,#120d0d 0%,#0d0b0b 46%,#100d0d 100%);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,214,214,0.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,214,214,0.035) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(to bottom,black,transparent 78%);
+  z-index:0;
+}
+
+a{color:inherit}
+button{font:inherit}
+
+.page-shell{
+  position:relative;
+  z-index:1;
+}
+
+.nav{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(1160px,calc(100% - 32px));
+  z-index:20;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:18px;
+  padding:10px;
+  border:1px solid var(--line);
+  background:rgba(18,13,13,0.78);
+  border-radius:18px;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  box-shadow:0 16px 50px rgba(0,0,0,0.34);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding-left:4px;
+  text-decoration:none;
+}
+
+.brand-mark{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  color:#1b0f0f;
+  background:linear-gradient(135deg,var(--accent-soft),var(--accent));
+  box-shadow:0 0 0 5px rgba(255,143,143,0.08);
+}
+
+.brand-mark svg{width:19px;height:19px;stroke-width:2.6}
+
+.brand-text{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+.brand-name{
+  font-weight:800;
+  font-size:14px;
+  letter-spacing:0;
+}
+
+.brand-kicker{
+  font-family:"JetBrains Mono",monospace;
+  font-size:9px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--faint);
+}
+
+.nav-links{
+  justify-self:center;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:5px;
+  border-radius:14px;
+  background:rgba(255,255,255,0.035);
+  border:1px solid rgba(255,255,255,0.045);
+}
+
+.nav-links a{
+  display:inline-flex;
+  align-items:center;
+  min-height:32px;
+  padding:0 13px;
+  border-radius:10px;
+  text-decoration:none;
+  color:#c8b7b2;
+  font-size:12px;
+  font-weight:700;
+  transition:background .2s,color .2s;
+}
+
+.nav-links a:hover{
+  color:var(--text);
+  background:rgba(255,143,143,0.12);
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:44px;
+  padding:0 18px;
+  border:1px solid transparent;
+  border-radius:12px;
+  font-family:"JetBrains Mono",monospace;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-decoration:none;
+  cursor:pointer;
+  transition:transform .18s var(--ease),background .2s,border-color .2s,color .2s;
+  white-space:nowrap;
+}
+
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1d0d0d;box-shadow:0 14px 34px rgba(255,111,111,0.2)}
+.btn-primary:hover{background:var(--accent-soft)}
+.btn-secondary{background:rgba(255,255,255,0.04);border-color:var(--line-strong);color:var(--text)}
+.btn-secondary:hover{background:rgba(255,143,143,0.1);border-color:rgba(255,143,143,0.48)}
+
+.hero{
+  min-height:100vh;
+  width:min(1160px,calc(100% - 32px));
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);
+  align-items:center;
+  gap:42px;
+  padding:128px 0 68px;
+}
+
+.eyebrow{
+  width:max-content;
+  max-width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 11px;
+  margin-bottom:22px;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:rgba(255,143,143,0.08);
+  color:var(--accent-soft);
+  font-family:"JetBrains Mono",monospace;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+
+.pulse{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:var(--accent);
+  box-shadow:0 0 0 6px rgba(255,143,143,0.12);
+}
+
+.hero h1{
+  max-width:760px;
+  font-size:clamp(43px,7vw,86px);
+  line-height:.96;
+  letter-spacing:0;
+  font-weight:800;
+}
+
+.hero h1 span{
+  color:var(--accent-soft);
+}
+
+.hero-sub{
+  max-width:620px;
+  margin-top:24px;
+  color:#d4c1bc;
+  font-size:17px;
+  line-height:1.72;
+}
+
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:13px;
+  margin-top:34px;
+}
+
+.trust-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:26px;
+}
+
+.trust-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:34px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  color:#af9c98;
+  background:rgba(255,255,255,0.025);
+  font-size:12px;
+  font-weight:700;
+}
+
+.hero-panel{
+  position:relative;
+  min-height:520px;
+  border:1px solid var(--line-strong);
+  border-radius:8px;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(255,143,143,0.11),transparent 34%),
+    var(--panel);
+  box-shadow:var(--shadow);
+}
+
+.hero-panel::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px);
+  background-size:100% 54px;
+  pointer-events:none;
+}
+
+.panel-top{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px;
+  border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,0.03);
+}
+
+.window-dots{display:flex;gap:7px}
+.window-dots span{width:9px;height:9px;border-radius:99px;background:#745b58}
+.window-dots span:first-child{background:var(--accent)}
+
+.panel-label{
+  font-family:"JetBrains Mono",monospace;
+  font-size:10px;
+  color:var(--faint);
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+
+.terminal{
+  position:relative;
+  padding:24px 20px 18px;
+  display:grid;
+  gap:14px;
+}
+
+.query-bar{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:14px;
+  border:1px solid var(--line-strong);
+  background:#100b0b;
+  border-radius:8px;
+  color:#ead8d4;
+  font-family:"JetBrains Mono",monospace;
+  font-size:12px;
+}
+
+.query-bar strong{color:var(--accent-soft)}
+
+.result-card{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:14px;
+  padding:15px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:rgba(255,255,255,0.035);
+}
+
+.result-index{
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:rgba(255,143,143,0.1);
+  color:var(--accent-soft);
+  font-family:"JetBrains Mono",monospace;
+  font-size:11px;
+  font-weight:700;
+}
+
+.result-title{
+  color:#fff4f0;
+  font-size:14px;
+  font-weight:800;
+  margin-bottom:4px;
+}
+
+.result-meta{
+  color:#8f7f7b;
+  font-size:12px;
+}
+
+.result-status{
+  color:var(--accent-soft);
+  font-family:"JetBrains Mono",monospace;
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+}
+
+.scan-meter{
+  margin-top:12px;
+  padding:18px;
+  border:1px solid rgba(255,143,143,0.22);
+  background:rgba(255,143,143,0.07);
+  border-radius:8px;
+}
+
+.scan-head{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  color:#f4dfdc;
+  font-size:12px;
+  font-weight:800;
+  margin-bottom:12px;
+}
+
+.meter-track{
+  height:10px;
+  border-radius:999px;
+  background:#2a2020;
+  overflow:hidden;
+}
+
+.meter-fill{
+  width:82%;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-soft));
+}
+
+.section{
+  position:relative;
+  z-index:1;
+  width:min(1160px,calc(100% - 32px));
+  margin:0 auto;
+  padding:90px 0;
+}
+
+.section-head{
+  max-width:680px;
+  margin-bottom:34px;
+}
+
+.section-label{
+  display:block;
+  margin-bottom:12px;
+  color:var(--accent);
+  font-family:"JetBrains Mono",monospace;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+.section-title{
+  color:var(--text);
+  font-size:clamp(30px,4.6vw,54px);
+  line-height:1.02;
+  font-weight:800;
+  letter-spacing:0;
+}
+
+.section-copy{
+  margin-top:16px;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.75;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--line);
+  border-radius:8px;
+  overflow:hidden;
+  background:rgba(255,255,255,0.025);
+}
+
+.stat{
+  padding:30px;
+  min-height:152px;
+  border-right:1px solid var(--line);
+}
+
+.stat:last-child{border-right:none}
+
+.stat-number{
+  color:var(--accent-soft);
+  font-family:"JetBrains Mono",monospace;
+  font-size:clamp(30px,4vw,48px);
+  font-weight:700;
+  line-height:1;
+}
+
+.stat-label{
+  margin-top:12px;
+  color:#f5e8e4;
+  font-weight:800;
+}
+
+.stat-note{
+  margin-top:7px;
+  color:var(--faint);
+  font-size:13px;
+  line-height:1.55;
+}
+
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+}
+
+.feature{
+  position:relative;
+  min-height:238px;
+  padding:23px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.018));
+  overflow:hidden;
+  transition:transform .22s var(--ease),border-color .22s,background .22s;
+}
+
+.feature:hover{
+  transform:translateY(-4px);
+  border-color:rgba(255,143,143,0.42);
+  background:linear-gradient(180deg,rgba(255,143,143,0.09),rgba(255,255,255,0.02));
+}
+
+.feature::after{
+  content:attr(data-num);
+  position:absolute;
+  right:18px;
+  bottom:12px;
+  color:rgba(255,143,143,0.12);
+  font-family:"JetBrains Mono",monospace;
+  font-size:54px;
+  font-weight:700;
+}
+
+.feature-icon{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:rgba(255,143,143,0.12);
+  color:var(--accent-soft);
+  margin-bottom:22px;
+}
+
+.feature-icon svg{width:21px;height:21px;stroke-width:2}
+
+.feature h3{
+  position:relative;
+  z-index:1;
+  color:#fff4f0;
+  font-size:17px;
+  margin-bottom:9px;
+}
+
+.feature p{
+  position:relative;
+  z-index:1;
+  color:#b5a29e;
+  font-size:13.5px;
+  line-height:1.68;
+}
+
+.pricing-wrap{
+  display:grid;
+  grid-template-columns:minmax(0,.88fr) minmax(320px,1fr);
+  gap:24px;
+  align-items:stretch;
+}
+
+.included-panel,
+.plan{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:rgba(255,255,255,0.025);
+}
+
+.included-panel{
+  padding:28px;
+}
+
+.included-panel h3{
+  font-size:20px;
+  margin-bottom:18px;
+}
+
+.mini-list{
+  display:grid;
+  gap:11px;
+  list-style:none;
+}
+
+.mini-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  color:#d5c3bf;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.check{
+  width:20px;
+  height:20px;
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 auto;
+  border-radius:99px;
+  background:rgba(255,143,143,0.13);
+  color:var(--accent-soft);
+  font-size:12px;
+  font-weight:800;
+}
+
+.plan{
+  position:relative;
+  padding:32px;
+  overflow:hidden;
+  background:
+    linear-gradient(135deg,rgba(255,143,143,0.17),transparent 42%),
+    var(--panel);
+  box-shadow:var(--shadow);
+}
+
+.plan-badge{
+  display:inline-flex;
+  min-height:28px;
+  align-items:center;
+  padding:0 10px;
+  border-radius:999px;
+  background:var(--accent);
+  color:#1d0d0d;
+  font-family:"JetBrains Mono",monospace;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.plan-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:26px;
+}
+
+.plan-name{
+  color:#fff4f0;
+  font-size:18px;
+  font-weight:800;
+  margin-top:18px;
+}
+
+.plan-price{
+  color:#fff4f0;
+  font-size:76px;
+  font-weight:800;
+  line-height:.9;
+  letter-spacing:0;
+}
+
+.plan-price sup{
+  font-size:28px;
+  font-weight:700;
+  color:var(--accent-soft);
+}
+
+.plan-period{
+  margin-top:8px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.plan .btn{
+  width:100%;
+  margin-top:24px;
+}
+
+.payment-options{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:24px;
+}
+
+.payment-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:18px;
+  border:1px solid var(--line-strong);
+  border-radius:8px;
+  background:rgba(255,255,255,0.035);
+  color:var(--text);
+  cursor:pointer;
+  transition:all .2s var(--ease);
+  text-decoration:none;
+}
+
+.payment-btn:hover{
+  background:rgba(255,143,143,0.1);
+  border-color:rgba(255,143,143,0.42);
+  transform:translateY(-2px);
+}
+
+.payment-btn-label{
+  font-weight:700;
+  font-size:13px;
+}
+
+.payment-btn-icon{
+  font-size:24px;
+}
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .3s var(--ease),visibility .3s var(--ease);
+}
+
+.modal-overlay.active{
+  opacity:1;
+  visibility:visible;
+}
+
+.modal-content{
+  position:relative;
+  width:90%;
+  max-width:500px;
+  max-height:85vh;
+  background:var(--panel);
+  border:1px solid var(--line-strong);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  overflow-y:auto;
+  animation:slideIn .35s var(--ease);
+}
+
+.modal-overlay.closing .modal-content{
+  animation:slideOut .35s var(--ease) forwards;
+}
+
+@keyframes slideIn{
+  from{
+    opacity:0;
+    transform:translateY(20px) scale(0.95);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+@keyframes slideOut{
+  from{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+  to{
+    opacity:0;
+    transform:translateY(20px) scale(0.95);
+  }
+}
+
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:20px;
+  border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,0.03);
+}
+
+.modal-title{
+  font-size:20px;
+  font-weight:800;
+  color:var(--text);
+}
+
+.modal-close{
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border:none;
+  background:rgba(255,143,143,0.1);
+  border-radius:8px;
+  color:var(--accent-soft);
+  cursor:pointer;
+  font-size:20px;
+  transition:all .2s var(--ease);
+}
+
+.modal-close:hover{
+  background:rgba(255,143,143,0.2);
+  transform:rotate(90deg);
+}
+
+.modal-body{
+  padding:28px;
+  display:grid;
+  gap:20px;
+}
+
+.roblox-link-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:16px;
+  background:linear-gradient(135deg,rgba(255,143,143,0.2),rgba(255,143,143,0.1));
+  border:1px solid rgba(255,143,143,0.4);
+  border-radius:8px;
+  color:var(--accent-soft);
+  cursor:pointer;
+  text-decoration:none;
+  font-weight:700;
+  font-size:14px;
+  transition:all .2s var(--ease);
+}
+
+.roblox-link-btn:hover{
+  background:linear-gradient(135deg,rgba(255,143,143,0.3),rgba(255,143,143,0.15));
+  border-color:rgba(255,143,143,0.6);
+  transform:translateY(-2px);
+}
+
+.form-group{
+  display:grid;
+  gap:8px;
+}
+
+.form-label{
+  font-weight:700;
+  font-size:13px;
+  color:var(--accent-soft);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+
+.form-input{
+  padding:12px;
+  background:#100b0b;
+  border:1px solid var(--line-strong);
+  border-radius:8px;
+  color:var(--text);
+  font-family:"JetBrains Mono",monospace;
+  font-size:14px;
+  transition:border-color .2s;
+}
+
+.form-input:focus{
+  outline:none;
+  border-color:rgba(255,143,143,0.6);
+  box-shadow:0 0 0 3px rgba(255,143,143,0.1);
+}
+
+.inventory-status{
+  padding:16px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,0.025);
+  font-size:14px;
+  line-height:1.6;
+  color:#d5c3bf;
+}
+
+.inventory-status.error{
+  background:rgba(255,100,100,0.1);
+  border-color:rgba(255,100,100,0.3);
+  color:#ffb3b3;
+}
+
+.inventory-status.success{
+  background:rgba(100,255,100,0.1);
+  border-color:rgba(100,255,100,0.3);
+  color:#b3ffb3;
+}
+
+.inventory-status.loading{
+  background:rgba(255,143,143,0.1);
+  border-color:rgba(255,143,143,0.3);
+}
+
+.faq-grid{
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:36px;
+}
+
+.faq-list{
+  display:grid;
+  gap:10px;
+}
+
+.faq-item{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:rgba(255,255,255,0.025);
+  overflow:hidden;
+}
+
+.faq-q{
+  width:100%;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:12px;
+  padding:17px;
+  color:#f2e2de;
+  cursor:pointer;
+  user-select:none;
+}
+
+.faq-num{
+  color:var(--accent);
+  font-family:"JetBrains Mono",monospace;
+  font-size:11px;
+  font-weight:700;
+}
+
+.faq-plus{
+  width:24px;
+  height:24px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:rgba(255,143,143,0.1);
+  color:var(--accent-soft);
+  transition:transform .25s var(--ease);
+}
+
+.faq-a{
+  max-height:0;
+  overflow:hidden;
+  padding:0 17px 0 50px;
+  color:#b6a5a1;
+  font-size:14px;
+  line-height:1.7;
+  transition:max-height .34s var(--ease),padding .28s;
+}
+
+.faq-item.open{
+  border-color:rgba(255,143,143,0.34);
+  background:rgba(255,143,143,0.055);
+}
+
+.faq-item.open .faq-plus{transform:rotate(45deg)}
+.faq-item.open .faq-a{max-height:220px;padding:0 17px 18px 50px}
+
+.discord{
+  padding-bottom:96px;
+}
+
+.discord-box{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:28px;
+  align-items:center;
+  padding:36px;
+  border:1px solid rgba(255,143,143,0.3);
+  border-radius:8px;
+  background:
+    linear-gradient(135deg,rgba(255,143,143,0.18),rgba(255,255,255,0.02) 48%),
+    var(--panel);
+}
+
+.discord h2{
+  color:#fff4f0;
+  font-size:clamp(26px,4vw,46px);
+  line-height:1.04;
+}
+
+.discord p{
+  max-width:560px;
+  margin-top:13px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.discord-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:flex-end;
+}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:30px 0;
+}
+
+.footer-inner{
+  width:min(1160px,calc(100% - 32px));
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+  color:#8f7f7b;
+  font-size:12px;
+}
+
+.footer-brand{
+  font-family:"JetBrains Mono",monospace;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.footer-links{
+  display:flex;
+  gap:18px;
+}
+
+.footer-links a{
+  color:#9c8a86;
+  text-decoration:none;
+}
+
+.footer-links a:hover{color:var(--accent-soft)}
+
+.reveal{
+  opacity:0;
+  transform:translateY(22px);
+  transition:opacity .65s var(--ease),transform .65s var(--ease);
+}
+
+.reveal.visible{
+  opacity:1;
+  transform:none;
+}
+
+@media(max-width:940px){
+  .nav{grid-template-columns:auto auto}
+  .nav-links{display:none}
+  .hero{grid-template-columns:1fr;min-height:auto;padding-top:128px}
+  .hero-panel{min-height:auto}
+  .stats,.features-grid{grid-template-columns:1fr 1fr}
+  .pricing-wrap,.faq-grid,.discord-box{grid-template-columns:1fr}
+  .discord-actions{justify-content:flex-start}
+}
+
+@media(max-width:640px){
+  .nav{width:calc(100% - 20px);top:10px}
+  .brand-kicker{display:none}
+  .nav .btn{min-height:38px;padding:0 12px;font-size:10px}
+  .hero{width:calc(100% - 24px);padding-top:112px;gap:26px}
+  .hero h1{font-size:42px}
+  .hero-sub{font-size:15px}
+  .hero-actions .btn{width:100%}
+  .stats,.features-grid{grid-template-columns:1fr}
+  .stat{border-right:none;border-bottom:1px solid var(--line)}
+  .stat:last-child{border-bottom:none}
+  .section{width:calc(100% - 24px);padding:68px 0}
+  .plan,.included-panel,.discord-box{padding:24px}
+  .plan-top{display:block}
+  .plan-price{font-size:64px;margin-top:18px}
+  .faq-a{padding-left:17px}
+  .faq-item.open .faq-a{padding-left:17px}
+  .footer-inner{width:calc(100% - 24px)}
+  .payment-options{grid-template-columns:1fr}
+  .modal-content{width:95%;max-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <nav class="nav">
+    <a href="#" class="brand" aria-label="InfoSeek home">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-4.2-4.2"></path>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">InfoSeek</span>
+        <span class="brand-kicker">Data Intelligence</span>
+      </span>
+    </a>
+    <div class="nav-links" aria-label="Primary navigation">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#">Docs</a>
+    </div>
+    <a class="btn btn-primary" href="/authdiscord">Get Access</a>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span> Live index / 775,412,713,577 records</div>
+        <h1>See what the internet knows <span>about you.</span></h1>
+        <p class="hero-sub">Cross-reference emails, usernames, and identifiers against 35+ breach archives and open-source intel feeds. Instant, private, and built around a zero-log search flow.</p>
+        <div class="hero-actions">
+          <a href="#pricing" class="btn btn-primary">Get Lifetime Access</a>
+          <a href="#features" class="btn btn-secondary">See Included Tools</a>
+        </div>
+        <div class="trust-row" aria-label="Platform highlights">
+          <span class="trust-chip">Zero query logging</span>
+          <span class="trust-chip">35+ sources</span>
+          <span class="trust-chip">Discord access</span>
+        </div>
+      </div>
+
+      <div class="hero-panel reveal" aria-label="InfoSeek interface preview">
+        <div class="panel-top">
+          <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="panel-label">Investigation Console</div>
+        </div>
+        <div class="terminal">
+          <div class="query-bar"><strong>search</strong> user@example.com</div>
+          <div class="result-card">
+            <div class="result-index">01</div>
+            <div>
+              <div class="result-title">Breach archive match</div>
+              <div class="result-meta">Email, username, hashed password, source date</div>
+            </div>
+            <div class="result-status">Found</div>
+          </div>
+          <div class="result-card">
+            <div class="result-index">02</div>
+            <div>
+              <div class="result-title">Alias correlation</div>
+              <div class="result-meta">3 linked usernames across indexed sources</div>
+            </div>
+            <div class="result-status">Linked</div>
+          </div>
+          <div class="result-card">
+            <div class="result-index">03</div>
+            <div>
+              <div class="result-title">Open-source trail</div>
+              <div class="result-meta">Domain, paste, and profile references unified</div>
+            </div>
+            <div class="result-status">Ready</div>
+          </div>
+          <div class="scan-meter">
+            <div class="scan-head"><span>Source coverage</span><span>82%</span></div>
+            <div class="meter-track"><div class="meter-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" aria-label="Platform statistics">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-number">775B+</div>
+          <div class="stat-label">Indexed records</div>
+          <div class="stat-note">Across breach archives and OSINT data sources.</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">35+</div>
+          <div class="stat-label">Data sources</div>
+          <div class="stat-note">Breach archives, stealer logs, paste sites, and more.</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">0</div>
+          <div class="stat-label">Queries logged</div>
+          <div class="stat-note">Search activity is not stored or tied to your account.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head reveal">
+        <span class="section-label">What's included</span>
+        <h2 class="section-title">A cleaner way to search across messy data.</h2>
+        <p class="section-copy">One lifetime payment unlocks the full stack: a browser panel, Discord bot access, AI-assisted review, and future database updates.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature reveal" data-num="01">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h6M7 16h8"></path></svg>
+          </div>
+          <h3>OSINT Panel</h3>
+          <p>Run cross-source lookups, chain results, and export useful findings from a focused browser interface.</p>
+        </article>
+
+        <article class="feature reveal" data-num="02">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path></svg>
+          </div>
+          <h3>Discord Bot</h3>
+          <p>Run queries directly from your server with the same index and speed as the web panel.</p>
+        </article>
+
+        <article class="feature reveal" data-num="03">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>
+          </div>
+          <h3>35+ Sources</h3>
+          <p>Breach dumps, stealer logs, paste sites, domain intel, gaming records, and archive lookups.</p>
+        </article>
+
+        <article class="feature reveal" data-num="04">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-5"></path></svg>
+          </div>
+          <h3>Zero Logging</h3>
+          <p>Queries are never stored, indexed, or associated with your account. Results stay in your session.</p>
+        </article>
+
+        <article class="feature reveal" data-num="05">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z"></path></svg>
+          </div>
+          <h3>AI Assistant</h3>
+          <p>Ask natural-language questions about results and summarize context across multiple lookups.</p>
+        </article>
+
+        <article class="feature reveal" data-num="06">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          </div>
+          <h3>Case Files</h3>
+          <p>Organize investigation workspaces, annotate findings, link related identities, and share notes.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="section-head reveal">
+        <span class="section-label">Access</span>
+        <h2 class="section-title">Lifetime access, one payment.</h2>
+        <p class="section-copy">Every current source, every future database update, and no monthly renewal cycle.</p>
+      </div>
+
+      <div class="pricing-wrap">
+        <aside class="included-panel reveal">
+          <h3>Everything unlocked</h3>
+          <ul class="mini-list">
+            <li><span class="check">✓</span><span>Full OSINT panel with unlimited lookups.</span></li>
+            <li><span class="check">✓</span><span>Discord bot access and lifetime buyer role.</span></li>
+            <li><span class="check">✓</span><span>AI assistant, case files, and future database updates.</span></li>
+            <li><span class="check">✓</span><span>No renewals, no hidden tiers, no per-query pricing.</span></li>
+          </ul>
+        </aside>
+
+        <div class="plan reveal">
+          <div class="plan-top">
+            <div>
+              <span class="plan-badge">Lifetime Deal</span>
+              <div class="plan-name">Permanent investigator access</div>
+            </div>
+            <div>
+              <div class="plan-price"><sup>$</sup>15</div>
+              <div class="plan-period">Pay once, keep access</div>
+            </div>
+          </div>
+          <ul class="mini-list">
+            <li><span class="check">✓</span><span>35+ integrated data sources.</span></li>
+            <li><span class="check">✓</span><span>Zero query logging architecture.</span></li>
+            <li><span class="check">✓</span><span>All future feature and source updates.</span></li>
+          </ul>
+          
+          <div class="payment-options">
+            <button class="payment-btn" id="robuxBtn" type="button">
+              <span class="payment-btn-label">Robux Gamepass</span>
+            </button>
+            <a href="https://discord.gg/QvM88KrCSw" class="payment-btn">
+              <span class="payment-btn-label">Card Payment</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="faq-grid">
+        <div class="section-head reveal">
+          <span class="section-label">Questions</span>
+          <h2 class="section-title">Straight answers before you buy in.</h2>
+          <p class="section-copy">The essentials people usually ask in tickets.</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <div class="faq-q"><span class="faq-num">01</span><span>How do I get access after paying?</span><span class="faq-plus">+</span></div>
+            <div class="faq-a">Log in or create your InfoSeek account, select the lifetime plan, and complete checkout. Access is activated automatically.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q"><span class="faq-num">02</span><span>Are my searches stored anywhere?</span><span class="faq-plus">+</span></div>
+            <div class="faq-a">No. Queries are never logged, indexed, or associated with your account. What you look up stays between you and the result.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q"><span class="faq-num">03</span><span>What can I actually look up?</span><span class="faq-plus">+</span></div>
+            <div class="faq-a">Email addresses, usernames, domains, IP addresses, phone numbers, and more, cross-referenced against breach archives and open-source feeds.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q"><span class="faq-num">04</span><span>Is there a search limit?</span><span class="faq-plus">+</span></div>
+            <div class="faq-a">No. The lifetime plan has unlimited queries. No per-search charges and no upgrade prompts to search more.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q"><span class="faq-num">05</span><span>What's included in future updates?</span><span class="faq-plus">+</span></div>
+            <div class="faq-a">New data sources, search types, and panel features are included at no extra cost.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section discord">
+      <div class="discord-box reveal">
+        <div>
+          <h2>Join the community. Open a ticket. Get access.</h2>
+          <p>Support, onboarding, updates, and account help run through the Discord server with 300+ members and growing.</p>
+        </div>
+        <div class="discord-actions">
+          <a href="https://discord.gg/QvM88KrCSw" class="btn btn-primary">Join Discord</a>
+          <a href="#pricing" class="btn btn-secondary">Buy Direct</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-brand">InfoSeek / Intelligence Platform</span>
+      <div class="footer-links">
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="#">Help</a>
+        <a href="https://discord.gg/QvM88KrCSw">Discord</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Robux Modal -->
+<div class="modal-overlay" id="robuxModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">Robux Gamepass Verification</h2>
+      <button class="modal-close" id="closeModalBtn" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color: #d5c3bf; line-height: 1.6;">Complete the Robux verification to unlock your InfoSeek account. We'll check your inventory for the payment item.</p>
+      
+      <a href="https://www.roblox.com/catalog/89328143712837/infoseek" target="_blank" class="roblox-link-btn">
+        Open Robux Gamepass
+      </a>
+
+      <div class="form-group">
+        <label class="form-label">Roblox Username</label>
+        <input type="text" class="form-input" id="robloxUsername" placeholder="Enter your Roblox username">
+      </div>
+
+      <button class="btn btn-primary" style="width: 100%; margin-top: 12px;" id="checkInventoryBtn" type="button">Check Inventory</button>
+
+      <div id="statusMessage" style="display: none;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Modal Management
+const robuxModal = document.getElementById('robuxModal');
+const robuxBtn = document.getElementById('robuxBtn');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const robloxUsernameInput = document.getElementById('robloxUsername');
+const checkInventoryBtn = document.getElementById('checkInventoryBtn');
+const statusMessage = document.getElementById('statusMessage');
+
+const ITEM_ID = '89328143712837';
+const ROBLOX_ITEM_URL = `https://www.roblox.com/catalog/${ITEM_ID}`;
+
+// Open Modal
+robuxBtn.addEventListener('click', () => {
+  robuxModal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+});
+
+// Close Modal with fade out
+function closeModal() {
+  robuxModal.classList.add('closing');
+  setTimeout(() => {
+    robuxModal.classList.remove('active', 'closing');
+    document.body.style.overflow = '';
+  }, 350);
+}
+
+closeModalBtn.addEventListener('click', closeModal);
+
+// Close on overlay click
+robuxModal.addEventListener('click', (e) => {
+  if (e.target === robuxModal) {
+    closeModal();
+  }
+});
+
+// Check Inventory
+checkInventoryBtn.addEventListener('click', async () => {
+  const username = robloxUsernameInput.value.trim();
+  
+  if (!username) {
+    showStatus('Please enter your Roblox username', 'error');
+    return;
+  }
+
+  showStatus('Checking your inventory...', 'loading');
+  checkInventoryBtn.disabled = true;
+
+  try {
+    // Get user ID from username
+    const userResponse = await fetch(`https://users.roblox.com/v1/usernames/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usernames: [username] })
+    });
+
+    if (!userResponse.ok) {
+      showStatus('Could not find that Roblox user. Check the username and try again.', 'error');
+      checkInventoryBtn.disabled = false;
+      return;
+    }
+
+    const userData = await userResponse.json();
+    if (!userData.data || userData.data.length === 0) {
+      showStatus('User not found. Please check your username.', 'error');
+      checkInventoryBtn.disabled = false;
+      return;
+    }
+
+    const userId = userData.data[0].id;
+
+    // Check inventory
+    const inventoryResponse = await fetch(
+      `https://inventory.roblox.com/v2/users/${userId}/inventory/items/1?assetTypes=2&limit=100`,
+      { method: 'GET' }
+    );
+
+    if (!inventoryResponse.ok) {
+      showStatus(
+        `Your inventory is private. Please make it public so we can verify your payment item. Visit: <a href="https://www.roblox.com/my/settings" target="_blank" style="color: #ff8f8f; text-decoration: underline;">Account Settings</a>`,
+        'error'
+      );
+      checkInventoryBtn.disabled = false;
+      return;
+    }
+
+    const inventoryData = await inventoryResponse.json();
+    
+    // Check if item exists in inventory
+    const hasItem = inventoryData.data.some(item => item.assetId === parseInt(ITEM_ID));
+
+    if (hasItem) {
+      showStatus(
+        `Payment verified! <strong>${username}</strong>, you now have access to InfoSeek. Join the Discord to complete setup: <a href="https://discord.gg/QvM88KrCSw" target="_blank" style="color: #b3ffb3; text-decoration: underline;">discord.gg/QvM88KrCSw</a>`,
+        'success'
+      );
+      setTimeout(() => {
+        window.location.href = 'https://discord.gg/QvM88KrCSw';
+      }, 2000);
+    } else {
+      showStatus(
+        `This item was not found in your inventory. Purchase it first: <a href="${ROBLOX_ITEM_URL}" target="_blank" style="color: #ff8f8f; text-decoration: underline;">View Item in Catalog</a>`,
+        'error'
+      );
+      checkInventoryBtn.disabled = false;
+    }
+  } catch (error) {
+    console.error('Error checking inventory:', error);
+    showStatus('An error occurred. Please try again or contact support.', 'error');
+    checkInventoryBtn.disabled = false;
+  }
+});
+
+function showStatus(message, type) {
+  statusMessage.style.display = 'block';
+  statusMessage.innerHTML = message;
+  statusMessage.className = `inventory-status ${type}`;
+}
+
+// Reveal animations
+(function(){
+  var els=document.querySelectorAll(".reveal");
+  if(!("IntersectionObserver" in window)){
+    els.forEach(function(el){el.classList.add("visible")});
+    return;
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add("visible");
+        io.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.12});
+  els.forEach(function(el){io.observe(el)});
+})();
+
+// FAQ Toggle
+document.querySelectorAll(".faq-q").forEach(function(q){
+  q.addEventListener("click",function(){
+    var item=q.closest(".faq-item");
+    var wasOpen=item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(function(i){i.classList.remove("open")});
+    if(!wasOpen)item.classList.add("open");
+  });
+});
+
+// Nav scroll effect
+window.addEventListener("scroll",function(){
+  var nav=document.querySelector(".nav");
+  nav.style.background=window.scrollY>24 ? "rgba(16,11,11,0.92)" : "rgba(18,13,13,0.78)";
+},{passive:true});
+</script>
+</body>
+</html>
