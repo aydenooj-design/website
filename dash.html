@@ -568,6 +568,139 @@
   </style>
 </head>
 <body>
+<script>
+    // Check for authentication token
+    (function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        if (!token) {
+            // No token - show blank page
+            document.body.innerHTML = '';
+            document.title = 'Access Denied';
+            const style = document.createElement('style');
+            style.textContent = `
+                body { 
+                    background: #0d0b0b; 
+                    color: #fff7f4; 
+                    font-family: 'Inter', sans-serif; 
+                    display: flex; 
+                    justify-content: center; 
+                    align-items: center; 
+                    min-height: 100vh; 
+                    margin: 0; 
+                }
+                .denied { 
+                    text-align: center; 
+                    padding: 40px; 
+                    border: 1px solid rgba(255,170,170,0.25); 
+                    border-radius: 16px; 
+                    background: rgba(23,17,17,0.6); 
+                    max-width: 500px; 
+                }
+                .denied h1 { color: #ff6f6f; font-size: 28px; }
+                .denied p { color: #bca9a5; margin: 16px 0; }
+                .denied a { color: #ff8f8f; text-decoration: none; }
+                .denied a:hover { text-decoration: underline; }
+                .btn { 
+                    display: inline-block; 
+                    padding: 12px 24px; 
+                    background: #ff8f8f; 
+                    color: #1d0d0d; 
+                    text-decoration: none; 
+                    border-radius: 8px; 
+                    font-weight: 700; 
+                    margin-top: 16px;
+                }
+                .btn:hover { background: #ffd6d6; }
+            `;
+            document.head.appendChild(style);
+            document.body.innerHTML = `
+                <div class="denied">
+                    <h1>Access Denied</h1>
+                    <p>You do not have permission to access this dashboard.</p>
+                    <p style="font-size: 13px; color: #7d6c69;">Please purchase lifetime access or contact support.</p>
+                    <a href="/" class="btn">Return to InfoSeek</a>
+                </div>
+            `;
+            // Stop script execution
+            window.stop();
+            return;
+        }
+
+        try {
+            // Decode and verify token
+            const decoded = JSON.parse(atob(token));
+            
+            // Check if token is expired (1 hour)
+            if (Date.now() - decoded.timestamp > 3600000) {
+                throw new Error('Token expired');
+            }
+            
+            if (!decoded.isBuyer) {
+                throw new Error('Not a buyer');
+            }
+
+            // Store user info in session
+            sessionStorage.setItem('infoseek_user', JSON.stringify(decoded));
+            sessionStorage.setItem('infoseek_authenticated', 'true');
+            
+            // Remove token from URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+
+        } catch (error) {
+            // Invalid token - show blank page
+            document.body.innerHTML = '';
+            document.title = 'Access Denied';
+            const style = document.createElement('style');
+            style.textContent = `
+                body { 
+                    background: #0d0b0b; 
+                    color: #fff7f4; 
+                    font-family: 'Inter', sans-serif; 
+                    display: flex; 
+                    justify-content: center; 
+                    align-items: center; 
+                    min-height: 100vh; 
+                    margin: 0; 
+                }
+                .denied { 
+                    text-align: center; 
+                    padding: 40px; 
+                    border: 1px solid rgba(255,170,170,0.25); 
+                    border-radius: 16px; 
+                    background: rgba(23,17,17,0.6); 
+                    max-width: 500px; 
+                }
+                .denied h1 { color: #ff6f6f; font-size: 28px; }
+                .denied p { color: #bca9a5; margin: 16px 0; }
+                .denied a { color: #ff8f8f; text-decoration: none; }
+                .btn { 
+                    display: inline-block; 
+                    padding: 12px 24px; 
+                    background: #ff8f8f; 
+                    color: #1d0d0d; 
+                    text-decoration: none; 
+                    border-radius: 8px; 
+                    font-weight: 700; 
+                    margin-top: 16px;
+                }
+            `;
+            document.head.appendChild(style);
+            document.body.innerHTML = `
+                <div class="denied">
+                    <h1>Session Expired</h1>
+                    <p>Please re-authenticate to access the dashboard.</p>
+                    <a href="/authdiscord" class="btn">Login Again</a>
+                </div>
+            `;
+            window.stop();
+        }
+    })();
+</script>
+
+
+  
   <div class="container">
     <!-- Sidebar -->
     <aside class="sidebar">
