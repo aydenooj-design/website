@@ -9,10 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
-    // 🔴 IMPORTANT: Update this with your ngrok URL before using!
-    // Format: https://your-ngrok-subdomain.ngrok.io (without trailing slash)
-    // Example: const API_BASE_URL = 'https://abc123.ngrok.io';
-    const API_BASE_URL = 'https://available-slideshow-pleading.ngrok-free.dev'; // Local testing only
+
+    const aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa = 'https://available-slideshow-pleading.ngrok-free.dev'; 
   </script>
   <style>
     * {
@@ -1002,7 +1000,7 @@
       searchBtn.disabled = true;
 
       try {
-        let url = `${API_BASE_URL}${config.endpoint}?query=${encodeURIComponent(query)}`;
+        let url = `${aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}${config.endpoint}?query=${encodeURIComponent(query)}`;
         if (currentSearchType) {
           url += `&type=${encodeURIComponent(currentSearchType)}`;
         }
@@ -1050,7 +1048,6 @@
           <div style="padding: 20px; text-align: center; color: var(--accent);">
             <i class="fas fa-exclamation-circle" style="font-size: 24px; margin-bottom: 12px; display: block;"></i>
             ${errorDisplay}<br>
-            <small style="color: var(--faint); margin-top: 8px; display: block;">API URL: ${API_BASE_URL}</small>
           </div>
         `;
         
