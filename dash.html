@@ -989,17 +989,18 @@
       }
     }
 
-    function showDashboard(userData) {
-      authOverlay.classList.add('hidden');
-      dashboardContent.classList.add('visible');
-      
-      if (userData) {
+function showDashboard(userData) {
+    authOverlay.classList.add('hidden');
+    dashboardContent.classList.add('visible');
+    
+    if (userData) {
         const avatarEl = document.getElementById('userAvatar');
+        // Use first letter of username as avatar
         avatarEl.textContent = userData.username.charAt(0).toUpperCase();
         document.getElementById('userName').textContent = userData.username;
-        document.getElementById('userRole').textContent = '✓ Buyer';
-      }
+        document.getElementById('userRole').textContent = 'Buyer';
     }
+}
 
     async function authenticateWithDiscord() {
       console.log('Authenticate button clicked!');
@@ -1353,21 +1354,51 @@
       }
     });
 
-    // ===== INITIALIZATION =====
-    async function init() {
-      console.log('Initializing dashboard...');
-      console.log('API_BASE_URL:', API_BASE_URL);
-      
-      const authenticated = await checkAuth();
-      
-      if (!authenticated) {
+// ===== INITIALIZATION =====
+async function init() {
+    console.log('Initializing dashboard...');
+    console.log('API_BASE_URL:', API_BASE_URL);
+    
+    // Check for token in URL (from OAuth callback redirect)
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    
+    if (token) {
+        console.log('Token found in URL, processing...');
+        try {
+            const decoded = Buffer.from(token, 'base64').toString();
+            const data = JSON.parse(decoded);
+            
+            // Verify token is not expired (24 hours)
+            if (Date.now() - data.timestamp < 86400000) {
+                console.log('Token valid for user:', data.username);
+                // Show dashboard immediately
+                showDashboard({ 
+                    username: data.username, 
+                    id: data.userId 
+                });
+                // Remove token from URL without refreshing (clean URL)
+                window.history.replaceState({}, document.title, window.location.pathname);
+                updatePanel('stealer-logs');
+                return;
+            } else {
+                console.log('Token expired');
+            }
+        } catch (e) {
+            console.error('Invalid token:', e);
+        }
+    }
+    
+    // If no valid token, check auth via API
+    const authenticated = await checkAuth();
+    
+    if (!authenticated) {
         authOverlay.classList.remove('hidden');
         dashboardContent.classList.remove('visible');
-      }
-      
-      updatePanel('stealer-logs');
+    } else {
+        updatePanel('stealer-logs');
     }
-
+}
     // Start the app
     init();
   </script>
