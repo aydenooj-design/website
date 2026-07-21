@@ -855,7 +855,7 @@
   </div>
 
   <script>
-    // Configuration
+    // Configuration - IMPORTANT: Update this with your ngrok URL
     const API_BASE_URL = 'https://available-slideshow-pleading.ngrok-free.dev';
     
     const lookupConfigs = {
@@ -962,10 +962,56 @@
     const authBtnText = document.getElementById("authBtnText");
     const authStatus = document.getElementById("authStatus");
 
+    // ===== TOKEN HANDLING (Browser-compatible) =====
+    function decodeToken(token) {
+      try {
+        // atob is the browser equivalent of Buffer.from().toString('base64')
+        const jsonString = atob(token);
+        return JSON.parse(jsonString);
+      } catch (e) {
+        console.error('Failed to decode token:', e);
+        return null;
+      }
+    }
+
     // ===== AUTHENTICATION =====
     async function checkAuth() {
       try {
         console.log('Checking auth...');
+        
+        // Check URL for token first
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        
+        if (token) {
+          console.log('Token found in URL');
+          const decoded = decodeToken(token);
+          
+          if (decoded && decoded.userId && decoded.username) {
+            console.log('Token decoded:', decoded);
+            
+            // Verify token with server
+            const verifyResponse = await fetch(`${API_BASE_URL}/api/auth/verify`, {
+              method: 'GET',
+              credentials: 'include',
+              headers: {
+                'Accept': 'application/json',
+                'ngrok-skip-browser-warning': 'true'
+              }
+            });
+            
+            const verifyData = await verifyResponse.json();
+            
+            if (verifyData.authenticated && verifyData.hasRole) {
+              // Remove token from URL
+              window.history.replaceState({}, document.title, window.location.pathname);
+              showDashboard(verifyData.user);
+              return true;
+            }
+          }
+        }
+        
+        // Check existing session
         const response = await fetch(`${API_BASE_URL}/api/auth/check`, {
           method: 'GET',
           credentials: 'include',
@@ -989,18 +1035,17 @@
       }
     }
 
-function showDashboard(userData) {
-    authOverlay.classList.add('hidden');
-    dashboardContent.classList.add('visible');
-    
-    if (userData) {
+    function showDashboard(userData) {
+      authOverlay.classList.add('hidden');
+      dashboardContent.classList.add('visible');
+      
+      if (userData) {
         const avatarEl = document.getElementById('userAvatar');
-        // Use first letter of username as avatar
         avatarEl.textContent = userData.username.charAt(0).toUpperCase();
         document.getElementById('userName').textContent = userData.username;
-        document.getElementById('userRole').textContent = 'Buyer';
+        document.getElementById('userRole').textContent = '✓ Buyer';
+      }
     }
-}
 
     async function authenticateWithDiscord() {
       console.log('Authenticate button clicked!');
@@ -1030,7 +1075,6 @@ function showDashboard(userData) {
           authStatus.innerHTML = 'Redirecting to Discord...';
           authStatus.className = 'auth-status success';
           
-          // Redirect to Discord
           console.log('Redirecting to:', data.url);
           setTimeout(() => {
             window.location.href = data.url;
@@ -1062,7 +1106,7 @@ function showDashboard(userData) {
       } catch (e) {
         console.error('Logout error:', e);
       }
-      window.location.reload();
+      window.location.href = window.location.pathname; // Reload without token
     }
 
     // ===== DASHBOARD FUNCTIONS =====
@@ -1333,7 +1377,7 @@ function showDashboard(userData) {
       });
     });
 
-    // Fix: Make sure the auth button handler is properly attached
+    // Auth button handler
     document.addEventListener('DOMContentLoaded', function() {
       const authBtn = document.getElementById('authBtn');
       console.log('Auth button found:', authBtn);
@@ -1347,58 +1391,27 @@ function showDashboard(userData) {
         console.error('Auth button not found!');
       }
       
-      // Logout button
       const logoutBtn = document.getElementById('logoutBtn');
       if (logoutBtn) {
         logoutBtn.addEventListener('click', logout);
       }
     });
 
-// ===== INITIALIZATION =====
-async function init() {
-    console.log('Initializing dashboard...');
-    console.log('API_BASE_URL:', API_BASE_URL);
-    
-    // Check for token in URL (from OAuth callback redirect)
-    const urlParams = new URLSearchParams(window.location.search);
-    const token = urlParams.get('token');
-    
-    if (token) {
-        console.log('Token found in URL, processing...');
-        try {
-            const decoded = Buffer.from(token, 'base64').toString();
-            const data = JSON.parse(decoded);
-            
-            // Verify token is not expired (24 hours)
-            if (Date.now() - data.timestamp < 86400000) {
-                console.log('Token valid for user:', data.username);
-                // Show dashboard immediately
-                showDashboard({ 
-                    username: data.username, 
-                    id: data.userId 
-                });
-                // Remove token from URL without refreshing (clean URL)
-                window.history.replaceState({}, document.title, window.location.pathname);
-                updatePanel('stealer-logs');
-                return;
-            } else {
-                console.log('Token expired');
-            }
-        } catch (e) {
-            console.error('Invalid token:', e);
-        }
-    }
-    
-    // If no valid token, check auth via API
-    const authenticated = await checkAuth();
-    
-    if (!authenticated) {
+    // ===== INITIALIZATION =====
+    async function init() {
+      console.log('Initializing dashboard...');
+      console.log('API_BASE_URL:', API_BASE_URL);
+      
+      const authenticated = await checkAuth();
+      
+      if (!authenticated) {
         authOverlay.classList.remove('hidden');
         dashboardContent.classList.remove('visible');
-    } else {
-        updatePanel('stealer-logs');
+      }
+      
+      updatePanel('stealer-logs');
     }
-}
+
     // Start the app
     init();
   </script>
