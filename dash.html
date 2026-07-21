@@ -9,8 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
-
-    const aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa = 'https://available-slideshow-pleading.ngrok-free.dev'; 
+    // API Base URL - This is the only thing exposed in the frontend
+    const API_BASE_URL = 'https://available-slideshow-pleading.ngrok-free.dev';
+    
+    // Discord OAuth URL - Uses backend to get auth URL
+    const DISCORD_AUTH_URL = `${API_BASE_URL}/authdiscord`;
   </script>
   <style>
     * {
@@ -64,6 +67,102 @@
       min-height: 100vh;
     }
 
+    /* Auth Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(20px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+      padding: 20px;
+    }
+    
+    .auth-overlay.hidden {
+      display: none;
+    }
+    
+    .auth-box {
+      max-width: 400px;
+      width: 100%;
+      padding: 40px;
+      background: rgba(23, 17, 17, 0.9);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      text-align: center;
+    }
+    
+    .auth-box h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    
+    .auth-box p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    
+    .auth-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 28px;
+      background: #5865F2;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      width: 100%;
+    }
+    
+    .auth-btn:hover {
+      background: #4752C4;
+      transform: translateY(-2px);
+    }
+    
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .auth-status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .auth-status.error {
+      background: rgba(255, 68, 68, 0.1);
+      border: 1px solid rgba(255, 68, 68, 0.2);
+      color: #ff6b6b;
+    }
+    
+    .auth-status.loading {
+      background: rgba(255, 143, 143, 0.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    
+    .dashboard-content {
+      display: none;
+      width: 100%;
+    }
+    
+    .dashboard-content.visible {
+      display: flex;
+    }
+
     /* Sidebar */
     .sidebar {
       position: fixed;
@@ -76,6 +175,8 @@
       padding: 24px 16px;
       overflow-y: auto;
       z-index: 10;
+      display: flex;
+      flex-direction: column;
     }
 
     .sidebar-brand {
@@ -103,6 +204,58 @@
     .sidebar-brand-text {
       font-weight: 800;
       font-size: 13px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    
+    .user-name {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .user-role {
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    
+    .logout-btn {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: var(--faint);
+      cursor: pointer;
+      font-size: 14px;
+      transition: color 0.2s;
+      padding: 4px 8px;
+    }
+    
+    .logout-btn:hover {
+      color: var(--accent);
     }
 
     .sidebar-section {
@@ -222,7 +375,6 @@
       margin-top: 2px;
     }
 
-    /* Form Groups */
     .form-group {
       margin-bottom: 20px;
     }
@@ -260,7 +412,6 @@
       box-shadow: 0 0 0 3px rgba(255, 143, 143, 0.1);
     }
 
-    /* Toggle Switches */
     .toggle-group {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -316,7 +467,6 @@
       color: var(--accent);
     }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -351,7 +501,6 @@
       transform: translateY(0);
     }
 
-    /* Results Panel */
     .results-panel {
       display: none;
       animation: slideUp 0.3s var(--ease);
@@ -511,25 +660,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 143, 143, 0.2);
-      border-radius: 4px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 143, 143, 0.3);
-    }
-
-    /* Mobile */
     @media (max-width: 768px) {
       .sidebar {
         width: 180px;
@@ -566,140 +696,23 @@
   </style>
 </head>
 <body>
-<script>
-    // Check for authentication token
-    (function() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
+  <!-- Auth Overlay -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-box">
+      <div style="font-size: 48px; margin-bottom: 16px;">🔐</div>
+      <h2>InfoSeek Dashboard</h2>
+      <p>Verify your access with Discord</p>
+      
+      <button class="auth-btn" id="authBtn">
+        <i class="fab fa-discord"></i>
+        <span id="authBtnText">Verify with Discord</span>
+      </button>
+      
+      <div id="authStatus" style="display: none;"></div>
+    </div>
+  </div>
 
-        if (!token) {
-            // No token - show blank page
-            document.body.innerHTML = '';
-            document.title = 'Access Denied';
-            const style = document.createElement('style');
-            style.textContent = `
-                body { 
-                    background: #0d0b0b; 
-                    color: #fff7f4; 
-                    font-family: 'Inter', sans-serif; 
-                    display: flex; 
-                    justify-content: center; 
-                    align-items: center; 
-                    min-height: 100vh; 
-                    margin: 0; 
-                }
-                .denied { 
-                    text-align: center; 
-                    padding: 40px; 
-                    border: 1px solid rgba(255,170,170,0.25); 
-                    border-radius: 16px; 
-                    background: rgba(23,17,17,0.6); 
-                    max-width: 500px; 
-                }
-                .denied h1 { color: #ff6f6f; font-size: 28px; }
-                .denied p { color: #bca9a5; margin: 16px 0; }
-                .denied a { color: #ff8f8f; text-decoration: none; }
-                .denied a:hover { text-decoration: underline; }
-                .btn { 
-                    display: inline-block; 
-                    padding: 12px 24px; 
-                    background: #ff8f8f; 
-                    color: #1d0d0d; 
-                    text-decoration: none; 
-                    border-radius: 8px; 
-                    font-weight: 700; 
-                    margin-top: 16px;
-                }
-                .btn:hover { background: #ffd6d6; }
-            `;
-            document.head.appendChild(style);
-            document.body.innerHTML = `
-                <div class="denied">
-                    <h1>Access Denied</h1>
-                    <p>You do not have permission to access this dashboard.</p>
-                    <p style="font-size: 13px; color: #7d6c69;">Please purchase lifetime access or contact support.</p>
-                    <a href="/" class="btn">Return to InfoSeek</a>
-                </div>
-            `;
-            // Stop script execution
-            window.stop();
-            return;
-        }
-
-        try {
-            // Decode and verify token
-            const decoded = JSON.parse(atob(token));
-            
-            // Check if token is expired (1 hour)
-            if (Date.now() - decoded.timestamp > 3600000) {
-                throw new Error('Token expired');
-            }
-            
-            if (!decoded.isBuyer) {
-                throw new Error('Not a buyer');
-            }
-
-            // Store user info in session
-            sessionStorage.setItem('infoseek_user', JSON.stringify(decoded));
-            sessionStorage.setItem('infoseek_authenticated', 'true');
-            
-            // Remove token from URL
-            window.history.replaceState({}, document.title, window.location.pathname);
-
-        } catch (error) {
-            // Invalid token - show blank page
-            document.body.innerHTML = '';
-            document.title = 'Access Denied';
-            const style = document.createElement('style');
-            style.textContent = `
-                body { 
-                    background: #0d0b0b; 
-                    color: #fff7f4; 
-                    font-family: 'Inter', sans-serif; 
-                    display: flex; 
-                    justify-content: center; 
-                    align-items: center; 
-                    min-height: 100vh; 
-                    margin: 0; 
-                }
-                .denied { 
-                    text-align: center; 
-                    padding: 40px; 
-                    border: 1px solid rgba(255,170,170,0.25); 
-                    border-radius: 16px; 
-                    background: rgba(23,17,17,0.6); 
-                    max-width: 500px; 
-                }
-                .denied h1 { color: #ff6f6f; font-size: 28px; }
-                .denied p { color: #bca9a5; margin: 16px 0; }
-                .denied a { color: #ff8f8f; text-decoration: none; }
-                .btn { 
-                    display: inline-block; 
-                    padding: 12px 24px; 
-                    background: #ff8f8f; 
-                    color: #1d0d0d; 
-                    text-decoration: none; 
-                    border-radius: 8px; 
-                    font-weight: 700; 
-                    margin-top: 16px;
-                }
-            `;
-            document.head.appendChild(style);
-            document.body.innerHTML = `
-                <div class="denied">
-                    <h1>Session Expired</h1>
-                    <p>Please re-authenticate to access the dashboard.</p>
-                    <a href="/authdiscord" class="btn">Login Again</a>
-                </div>
-            `;
-            window.stop();
-        }
-    })();
-</script>
-
-
-  
-  <div class="container">
+  <div class="container dashboard-content" id="dashboardContent">
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-brand">
@@ -708,6 +721,19 @@
         </div>
         <div class="sidebar-brand-text">INFOSEEK</div>
       </div>
+
+      <div class="user-info" id="userInfo">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="user-name" id="userName">Loading...</div>
+          <div class="user-role" id="userRole">✓ Buyer</div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" title="Logout">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+
+      <div style="border-top: 1px solid var(--line); margin: 0 0 12px 0;"></div>
 
       <div class="sidebar-section">
         <div class="sidebar-section-label">OSINT Lookups</div>
@@ -761,7 +787,6 @@
     <!-- Main Content -->
     <main class="main-content">
       <div class="content-wrapper">
-        <!-- Search Panel -->
         <div class="panel">
           <div class="panel-header">
             <div class="panel-icon">
@@ -805,7 +830,6 @@
           </button>
         </div>
 
-        <!-- Results Panel -->
         <div class="panel results-panel" id="resultsPanel">
           <div class="results-header">
             <div class="results-info">
@@ -835,7 +859,9 @@
   </div>
 
   <script>
-    // Lookup configurations
+    // Configuration
+    const API_BASE_URL = 'https://available-slideshow-pleading.ngrok-free.dev';
+    
     const lookupConfigs = {
       'stealer-logs': {
         title: 'Stealer Logs (Legacy)',
@@ -924,7 +950,9 @@
     let currentLookup = 'stealer-logs';
     let currentSearchType = 'email';
     let isLoading = false;
+    let isAuthenticated = false;
 
+    // DOM Elements
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
     const resultsPanel = document.getElementById("resultsPanel");
@@ -933,24 +961,136 @@
     const nextBtn = document.getElementById("nextBtn");
     const searchTypeGroup = document.getElementById("searchTypeGroup");
     const sidebarItems = document.querySelectorAll(".sidebar-item");
+    const authOverlay = document.getElementById("authOverlay");
+    const dashboardContent = document.getElementById("dashboardContent");
+    const authBtn = document.getElementById("authBtn");
+    const authBtnText = document.getElementById("authBtnText");
+    const authStatus = document.getElementById("authStatus");
 
-    // Update panel based on selected lookup
+    // ===== AUTHENTICATION =====
+    async function checkAuth() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/check`, {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json',
+            'ngrok-skip-browser-warning': 'true'
+          }
+        });
+
+        const data = await response.json();
+        
+        if (data.authenticated && data.hasRole) {
+          isAuthenticated = true;
+          showDashboard(data.user);
+          return true;
+        }
+        return false;
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        return false;
+      }
+    }
+
+    function showDashboard(userData) {
+      authOverlay.classList.add('hidden');
+      dashboardContent.classList.add('visible');
+      
+      if (userData) {
+        const avatarEl = document.getElementById('userAvatar');
+        avatarEl.textContent = userData.username.charAt(0).toUpperCase();
+        document.getElementById('userName').textContent = userData.username;
+        document.getElementById('userRole').textContent = '✓ Buyer';
+      }
+    }
+
+    async function authenticateWithDiscord() {
+      authBtn.disabled = true;
+      authBtnText.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite;"></span> Verifying...';
+      authStatus.style.display = 'block';
+      authStatus.className = 'auth-status loading';
+      authStatus.innerHTML = 'Checking your Discord roles...';
+
+      try {
+        // Check auth status first
+        const checkResponse = await fetch(`${API_BASE_URL}/api/auth/check`, {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json',
+            'ngrok-skip-browser-warning': 'true'
+          }
+        });
+
+        const checkData = await checkResponse.json();
+
+        if (checkData.authenticated && checkData.hasRole) {
+          authStatus.style.display = 'none';
+          showDashboard(checkData.user);
+          return;
+        }
+
+        // Get auth URL from backend
+        const urlResponse = await fetch(`${API_BASE_URL}/api/auth/url`, {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json',
+            'ngrok-skip-browser-warning': 'true'
+          }
+        });
+
+        const urlData = await urlResponse.json();
+        
+        if (urlData.url) {
+          authStatus.innerHTML = 'Redirecting to Discord...';
+          setTimeout(() => {
+            window.location.href = urlData.url;
+          }, 500);
+        } else {
+          throw new Error('Could not get auth URL');
+        }
+      } catch (error) {
+        console.error('Authentication error:', error);
+        authStatus.className = 'auth-status error';
+        authStatus.innerHTML = `
+          ⚠️ Error: ${error.message}<br>
+          <small style="display:block;margin-top:8px;">Make sure the server is running.</small>
+        `;
+        authBtn.disabled = false;
+        authBtnText.innerHTML = '<i class="fab fa-discord"></i> Try Again';
+      }
+    }
+
+    async function logout() {
+      try {
+        await fetch(`${API_BASE_URL}/api/auth/logout`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'ngrok-skip-browser-warning': 'true'
+          }
+        });
+      } catch (e) {
+        console.error('Logout error:', e);
+      }
+      window.location.reload();
+    }
+
+    // ===== DASHBOARD FUNCTIONS =====
     function updatePanel(lookupKey) {
       currentLookup = lookupKey;
       const config = lookupConfigs[lookupKey];
       
       if (!config) return;
 
-      // Update title and subtitle
       document.querySelector('.panel-title').textContent = config.title;
       document.querySelector('.panel-subtitle').textContent = config.subtitle;
       document.querySelector('.panel-icon i').className = `fas ${config.icon}`;
       
-      // Update search input placeholder
       searchInput.placeholder = config.placeholder;
       searchInput.value = '';
 
-      // Update search types
       if (config.searchTypes) {
         searchTypeGroup.innerHTML = config.searchTypes.map(type => `
           <label class="toggle-option ${type === 'email' ? 'active' : ''}">
@@ -978,7 +1118,6 @@
       currentSearchType = config.searchTypes ? config.searchTypes[0] : null;
     }
 
-    // Perform search
     async function performSearch() {
       const query = searchInput.value.trim();
       if (!query) {
@@ -1000,26 +1139,38 @@
       searchBtn.disabled = true;
 
       try {
-        let url = `${aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}${config.endpoint}?query=${encodeURIComponent(query)}`;
+        let url = `${API_BASE_URL}${config.endpoint}?query=${encodeURIComponent(query)}`;
         if (currentSearchType) {
           url += `&type=${encodeURIComponent(currentSearchType)}`;
         }
 
         const response = await fetch(url, {
           method: 'GET',
+          credentials: 'include',
           headers: {
             'Accept': 'application/json',
             'ngrok-skip-browser-warning': 'true'
           }
         });
 
+        if (response.status === 401) {
+          // Auth expired - show login
+          authOverlay.classList.remove('hidden');
+          dashboardContent.classList.remove('visible');
+          isAuthenticated = false;
+          resultContent.innerHTML = `
+            <div style="padding:20px;text-align:center;color:var(--accent);">
+              Session expired. Please verify again.
+            </div>
+          `;
+          return;
+        }
+
         if (!response.ok) {
           throw new Error(`API Error: ${response.status}`);
         }
 
         const data = await response.json();
-        
-        // Parse results based on API response format
         currentResults = parseResults(data, config);
         currentIndex = 0;
 
@@ -1036,83 +1187,57 @@
 
       } catch (error) {
         console.error('Search error:', error);
-        let errorDisplay = `Error: ${error.message}`;
-        let errorStatus = 'Unknown';
-        
-        // Try to extract error info from response
-        if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-          errorDisplay = 'Cannot connect to API. Is the server running?';
-        }
-        
-        let errorHTML = `
+        resultContent.innerHTML = `
           <div style="padding: 20px; text-align: center; color: var(--accent);">
-            <i class="fas fa-exclamation-circle" style="font-size: 24px; margin-bottom: 12px; display: block;"></i>
-            ${errorDisplay}<br>
+            <i class="fas fa-exclamation-circle" style="font-size:24px;margin-bottom:12px;display:block;"></i>
+            ${error.message}
           </div>
         `;
-        
-        resultContent.innerHTML = errorHTML;
       } finally {
         isLoading = false;
         searchBtn.disabled = false;
       }
     }
 
-    // Parse API results
     function parseResults(data, config) {
-      console.log('Parsing results from:', data);
-      
       if (!data) return [];
       
-      // If results array exists and has items
       if (data.results && Array.isArray(data.results) && data.results.length > 0) {
         return data.results;
-      } 
-      // If data array exists and has items
-      else if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+      } else if (data.data && Array.isArray(data.data) && data.data.length > 0) {
         return data.data;
-      } 
-      // If it's a direct array
-      else if (Array.isArray(data)) {
+      } else if (Array.isArray(data)) {
         return data;
-      }
-      // If results_count is high but no results array, it means the API has results
-      // but they're not being returned (pagination or data structure issue)
-      else if (data.results_count && data.results_count > 0) {
+      } else if (data.results_count && data.results_count > 0) {
         return [{
           _type: 'metadata',
           results_available: data.results_count,
-          message: `Found ${data.results_count} results. This API may require pagination or filtering.`,
+          message: `Found ${data.results_count} results.`,
           elapsed_ms: data.elapsed_ms,
           timestamp: data.timestamp
         }];
       }
-      
       return [];
     }
 
-    // Display result
     function displayResult() {
       if (currentResults.length === 0) return;
 
       const result = currentResults[currentIndex];
-      const resultHTML = formatResult(result, currentLookup);
+      const resultHTML = formatResult(result);
 
       resultContent.innerHTML = resultHTML;
       document.getElementById("resultCount").textContent = currentResults.length;
       document.getElementById("resultIndex").textContent = `${currentIndex + 1} / ${currentResults.length}`;
-      document.getElementById("executionTime").textContent = `(${(Math.random() * 0.05).toFixed(4)}s)`;
     }
 
-    // Format result based on lookup type
-    function formatResult(result, lookupType) {
+    function formatResult(result) {
       const safeGet = (obj, path) => {
         return path.split('.').reduce((acc, part) => acc?.[part], obj) || 'N/A';
       };
 
       let content = '<div class="result-item">';
 
-      // Handle metadata results (when we have results_count but no actual data)
       if (result._type === 'metadata') {
         content += `
           <div class="result-domain">
@@ -1131,9 +1256,9 @@
               <div class="detail-label">Execution Time</div>
               <div class="detail-value">${result.elapsed_ms?.toFixed(2)}ms</div>
             </div>
-            <div class="detail-item" style="grid-column: 1/-1;">
+            <div class="detail-item" style="grid-column:1/-1;">
               <div class="detail-label">Message</div>
-              <div class="detail-value" style="color: var(--accent-soft);">${result.message}</div>
+              <div class="detail-value" style="color:var(--accent-soft);">${result.message}</div>
             </div>
           </div>
         `;
@@ -1141,7 +1266,6 @@
         return content;
       }
 
-      // Add domain/source header if available
       const domain = safeGet(result, 'domain') || safeGet(result, 'source') || safeGet(result, 'platform');
       if (domain) {
         content += `
@@ -1155,7 +1279,6 @@
         `;
       }
 
-      // Add detail grid
       content += '<div class="result-details">';
       
       let fieldCount = 0;
@@ -1175,12 +1298,11 @@
         `;
       }
 
-      // If no fields were added, show a placeholder
       if (fieldCount === 0) {
         content += `
-          <div class="detail-item" style="grid-column: 1/-1;">
+          <div class="detail-item" style="grid-column:1/-1;">
             <div class="detail-label">Status</div>
-            <div class="detail-value">No detailed data available for this result</div>
+            <div class="detail-value">No detailed data available</div>
           </div>
         `;
       }
@@ -1189,12 +1311,12 @@
       return content;
     }
 
-    // Navigation
     function updateNav() {
       prevBtn.disabled = currentIndex === 0;
       nextBtn.disabled = currentIndex === currentResults.length - 1;
     }
 
+    // ===== EVENT LISTENERS =====
     prevBtn.addEventListener("click", () => {
       if (currentIndex > 0) {
         currentIndex--;
@@ -1211,13 +1333,11 @@
       }
     });
 
-    // Search events
     searchBtn.addEventListener("click", performSearch);
     searchInput.addEventListener("keypress", (e) => {
       if (e.key === "Enter") performSearch();
     });
 
-    // Sidebar navigation
     sidebarItems.forEach(item => {
       item.addEventListener("click", () => {
         sidebarItems.forEach(i => i.classList.remove("active"));
@@ -1227,8 +1347,38 @@
       });
     });
 
-    // Initialize
-    updatePanel('stealer-logs');
+    authBtn.addEventListener("click", authenticateWithDiscord);
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+
+    // ===== INITIALIZATION =====
+    async function init() {
+      const authenticated = await checkAuth();
+      
+      if (!authenticated) {
+        // Check if coming from OAuth callback with token in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        
+        if (token) {
+          try {
+            const decoded = Buffer.from(token, 'base64').toString();
+            const data = JSON.parse(decoded);
+            if (data.isBuyer) {
+              // Redirect to dashboard without token in URL
+              window.location.href = '/dash.html';
+              return;
+            }
+          } catch (e) {}
+        }
+        
+        authOverlay.classList.remove('hidden');
+        dashboardContent.classList.remove('visible');
+      }
+      
+      updatePanel('stealer-logs');
+    }
+
+    init();
   </script>
 </body>
 </html>
