@@ -8,13 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script>
-    // API Base URL - This is the only thing exposed in the frontend
-    const API_BASE_URL = 'https://available-slideshow-pleading.ngrok-free.dev';
-    
-    // Discord OAuth URL - Uses backend to get auth URL
-    const DISCORD_AUTH_URL = `${API_BASE_URL}/authdiscord`;
-  </script>
   <style>
     * {
       margin: 0;
@@ -67,7 +60,6 @@
       min-height: 100vh;
     }
 
-    /* Auth Overlay */
     .auth-overlay {
       position: fixed;
       inset: 0;
@@ -154,6 +146,12 @@
       color: var(--muted);
     }
     
+    .auth-status.success {
+      background: rgba(68, 255, 68, 0.1);
+      border: 1px solid rgba(68, 255, 68, 0.2);
+      color: #6bff6b;
+    }
+    
     .dashboard-content {
       display: none;
       width: 100%;
@@ -163,7 +161,6 @@
       display: flex;
     }
 
-    /* Sidebar */
     .sidebar {
       position: fixed;
       left: 0;
@@ -229,6 +226,7 @@
       justify-content: center;
       font-weight: 700;
       font-size: 14px;
+      color: #1b0f0f;
     }
     
     .user-name {
@@ -306,7 +304,6 @@
       font-size: 14px;
     }
 
-    /* Main Content */
     .main-content {
       margin-left: 220px;
       flex: 1;
@@ -324,7 +321,6 @@
       gap: 24px;
     }
 
-    /* Panel */
     .panel {
       padding: 32px;
       border: 1px solid var(--line-strong);
@@ -950,7 +946,6 @@
     let currentLookup = 'stealer-logs';
     let currentSearchType = 'email';
     let isLoading = false;
-    let isAuthenticated = false;
 
     // DOM Elements
     const searchInput = document.getElementById("searchInput");
@@ -970,6 +965,7 @@
     // ===== AUTHENTICATION =====
     async function checkAuth() {
       try {
+        console.log('Checking auth...');
         const response = await fetch(`${API_BASE_URL}/api/auth/check`, {
           method: 'GET',
           credentials: 'include',
@@ -980,9 +976,9 @@
         });
 
         const data = await response.json();
+        console.log('Auth check response:', data);
         
         if (data.authenticated && data.hasRole) {
-          isAuthenticated = true;
           showDashboard(data.user);
           return true;
         }
@@ -1006,33 +1002,18 @@
     }
 
     async function authenticateWithDiscord() {
+      console.log('Authenticate button clicked!');
+      
       authBtn.disabled = true;
-      authBtnText.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite;"></span> Verifying...';
+      authBtnText.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite;"></span> Getting auth URL...';
       authStatus.style.display = 'block';
       authStatus.className = 'auth-status loading';
-      authStatus.innerHTML = 'Checking your Discord roles...';
+      authStatus.innerHTML = 'Contacting server...';
 
       try {
-        // Check auth status first
-        const checkResponse = await fetch(`${API_BASE_URL}/api/auth/check`, {
-          method: 'GET',
-          credentials: 'include',
-          headers: {
-            'Accept': 'application/json',
-            'ngrok-skip-browser-warning': 'true'
-          }
-        });
-
-        const checkData = await checkResponse.json();
-
-        if (checkData.authenticated && checkData.hasRole) {
-          authStatus.style.display = 'none';
-          showDashboard(checkData.user);
-          return;
-        }
-
         // Get auth URL from backend
-        const urlResponse = await fetch(`${API_BASE_URL}/api/auth/url`, {
+        console.log('Fetching auth URL from:', `${API_BASE_URL}/api/auth/url`);
+        const response = await fetch(`${API_BASE_URL}/api/auth/url`, {
           method: 'GET',
           headers: {
             'Accept': 'application/json',
@@ -1040,15 +1021,21 @@
           }
         });
 
-        const urlData = await urlResponse.json();
+        console.log('Auth URL response status:', response.status);
+        const data = await response.json();
+        console.log('Auth URL response data:', data);
         
-        if (urlData.url) {
+        if (data.url) {
           authStatus.innerHTML = 'Redirecting to Discord...';
+          authStatus.className = 'auth-status success';
+          
+          // Redirect to Discord
+          console.log('Redirecting to:', data.url);
           setTimeout(() => {
-            window.location.href = urlData.url;
+            window.location.href = data.url;
           }, 500);
         } else {
-          throw new Error('Could not get auth URL');
+          throw new Error('No auth URL received from server');
         }
       } catch (error) {
         console.error('Authentication error:', error);
@@ -1154,10 +1141,8 @@
         });
 
         if (response.status === 401) {
-          // Auth expired - show login
           authOverlay.classList.remove('hidden');
           dashboardContent.classList.remove('visible');
-          isAuthenticated = false;
           resultContent.innerHTML = `
             <div style="padding:20px;text-align:center;color:var(--accent);">
               Session expired. Please verify again.
@@ -1347,30 +1332,35 @@
       });
     });
 
-    authBtn.addEventListener("click", authenticateWithDiscord);
-    document.getElementById("logoutBtn").addEventListener("click", logout);
+    // Fix: Make sure the auth button handler is properly attached
+    document.addEventListener('DOMContentLoaded', function() {
+      const authBtn = document.getElementById('authBtn');
+      console.log('Auth button found:', authBtn);
+      
+      if (authBtn) {
+        authBtn.addEventListener('click', function(e) {
+          console.log('Auth button clicked!');
+          authenticateWithDiscord();
+        });
+      } else {
+        console.error('Auth button not found!');
+      }
+      
+      // Logout button
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', logout);
+      }
+    });
 
     // ===== INITIALIZATION =====
     async function init() {
+      console.log('Initializing dashboard...');
+      console.log('API_BASE_URL:', API_BASE_URL);
+      
       const authenticated = await checkAuth();
       
       if (!authenticated) {
-        // Check if coming from OAuth callback with token in URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token');
-        
-        if (token) {
-          try {
-            const decoded = Buffer.from(token, 'base64').toString();
-            const data = JSON.parse(decoded);
-            if (data.isBuyer) {
-              // Redirect to dashboard without token in URL
-              window.location.href = '/dash.html';
-              return;
-            }
-          } catch (e) {}
-        }
-        
         authOverlay.classList.remove('hidden');
         dashboardContent.classList.remove('visible');
       }
@@ -1378,6 +1368,7 @@
       updatePanel('stealer-logs');
     }
 
+    // Start the app
     init();
   </script>
 </body>
